@@ -21,8 +21,8 @@ RUN pnpm --filter @workspace/api-server run build
 
 # إعداد بيئة التشغيل لمنفذ Hugging Face Spaces
 ENV NODE_ENV=production
-ENV PORT=7860
-EXPOSE 7860
+ENV PORT=3000
+EXPOSE 3000
 
 # تشغيل الخادم
 CMD ["node", "artifacts/api-server/dist/index.mjs"]
