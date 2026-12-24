@@ -243,7 +243,7 @@ export default function ExamResultsPage() {
 
   return (
     <div
-      className="min-h-screen pb-10 overflow-y-auto"
+      className="min-h-screen pb-[calc(8rem+env(safe-area-inset-bottom,0px))] overflow-y-auto"
       style={{ background: C.bg, maxWidth: 430, margin: '0 auto' }}
     >
       {/* ── Hero: score ── */}

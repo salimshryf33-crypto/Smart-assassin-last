@@ -69,22 +69,22 @@ function StreakCard() {
         </div>
       </div>
 
-      <div className="mt-5 flex gap-4">
-        <div className="flex-1 rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.2)' }}>
+      <div className="mt-5 grid grid-cols-3 gap-3">
+        <div className="flex min-w-0 flex-col gap-1 rounded-2xl p-4" style={{ background: 'rgba(0,0,0,0.2)' }}>
           <div className="flex items-center gap-1.5">
             <Zap size={12} className="text-cyan-400" />
             <p className="text-lg font-bold text-white">{xp ?? 0}</p>
           </div>
           <p className="text-[11px] text-slate-400">XP</p>
         </div>
-        <div className="flex-1 rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.2)' }}>
+        <div className="flex min-w-0 flex-col gap-1 rounded-2xl p-4" style={{ background: 'rgba(0,0,0,0.2)' }}>
           <div className="flex items-center gap-1.5">
             <Trophy size={12} className="text-amber-400" />
             <p className="text-lg font-bold text-amber-300">{longestStreak ?? 0}</p>
           </div>
           <p className="text-[11px] text-slate-400">Best</p>
         </div>
-        <div className="flex-1 rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.2)' }}>
+        <div className="flex min-w-0 flex-col gap-1 rounded-2xl p-4" style={{ background: 'rgba(0,0,0,0.2)' }}>
           <p className="text-lg font-bold text-emerald-400">
             {currentStreak > 0 ? '🔥' : '💤'}
           </p>

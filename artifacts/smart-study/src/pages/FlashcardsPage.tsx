@@ -17,7 +17,7 @@ function CategoryPill({ label, active, onClick, count }: { label: string; active
     <motion.button
       whileTap={{ scale: 0.94 }}
       onClick={onClick}
-      className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200"
+      className="flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold leading-none transition-all duration-200"
       style={{
         background: active ? 'linear-gradient(135deg, rgba(0,144,255,0.35) 0%, rgba(0,198,255,0.2) 100%)' : 'rgba(255,255,255,0.04)',
         border: active ? '1px solid rgba(0,198,255,0.4)' : '1px solid rgba(255,255,255,0.07)',
@@ -27,7 +27,7 @@ function CategoryPill({ label, active, onClick, count }: { label: string; active
     >
       {label}
       <span
-        className="rounded-full px-1.5 py-0.5 text-[9px]"
+        className="flex h-4 min-w-4 items-center justify-center rounded-full px-1.5 text-[10px] leading-none"
         style={{ background: active ? 'rgba(0,198,255,0.2)' : 'rgba(255,255,255,0.08)' }}
       >
         {count}
@@ -63,7 +63,7 @@ function StatsRow({ cards }: { cards: Flashcard[] }) {
   const stats = useMemo(() => computeFlashcardStats(cards), [cards]);
   if (cards.length === 0) return null;
   return (
-    <div className="mb-4 flex gap-2">
+    <div className="mb-4 grid grid-cols-4 gap-3">
       {[
         { icon: <BookOpen size={11} />, value: stats.totalCards, label: 'Total', color: '#00c6ff' },
         { icon: <RotateCcw size={11} />, value: stats.dueToday, label: 'Due', color: '#f59e0b' },
@@ -72,7 +72,7 @@ function StatsRow({ cards }: { cards: Flashcard[] }) {
       ].map((s) => (
         <div
           key={s.label}
-          className="flex flex-1 flex-col items-center gap-0.5 rounded-xl py-2"
+          className="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-3"
           style={{ background: `${s.color}08`, border: `1px solid ${s.color}18` }}
         >
           <span style={{ color: s.color }}>{s.icon}</span>
@@ -373,7 +373,7 @@ export default function FlashcardsPage() {
 
         <StatsRow cards={flashcards} />
 
-        <div className="mb-4 flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <div className="-mx-5 mb-4 flex items-center gap-2 overflow-x-auto px-5 pb-1 no-scrollbar">
           {categories.map((cat) => (
             <CategoryPill
               key={cat}
@@ -421,7 +421,7 @@ export default function FlashcardsPage() {
         )}
 
         {filtered.length > 1 && (
-          <div className="mt-8 pb-32">
+          <div className="mt-8">
             <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">All Cards</h3>
             <div className="space-y-2">
               {filtered.map((card, i) => (
