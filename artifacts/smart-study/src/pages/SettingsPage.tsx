@@ -13,17 +13,23 @@ function ToggleSwitch({ enabled, onChange }: { enabled: boolean; onChange: (v: b
   return (
     <motion.button
       whileTap={{ scale: 0.95 }}
+      type="button"
+      role="switch"
+      aria-checked={enabled}
+      dir="ltr"
       onClick={() => onChange(!enabled)}
-      className="relative flex h-7 w-12 items-center rounded-full transition-colors duration-300 flex-shrink-0"
+      className="toggle-switch relative block h-7 w-12 flex-shrink-0 overflow-hidden rounded-full transition-colors duration-300"
+      data-enabled={enabled}
       style={{
         background: enabled ? 'linear-gradient(135deg, #0090ff, #00c6ff)' : 'rgba(255,255,255,0.1)',
         boxShadow: enabled ? '0 0 12px rgba(0,198,255,0.3)' : 'none',
       }}
     >
-      <motion.div
-        animate={{ x: enabled ? 22 : 2 }}
+      <motion.span
+        initial={false}
+        animate={{ x: enabled ? 20 : 0 }}
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-        className="h-5 w-5 rounded-full bg-white"
+        className="toggle-thumb absolute left-1 top-1 block h-5 w-5 rounded-full bg-white"
         style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}
       />
     </motion.button>

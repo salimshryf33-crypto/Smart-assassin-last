@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAppStore } from './store/useAppStore';
 import { useAuth } from './contexts/AuthContext';
@@ -197,8 +197,32 @@ function AppContent() {
 
 // ─── Root App ─────────────────────────────────────────────────────────────────
 
+const ROOT_FONT_SIZES = { small: '14px', medium: '16px', large: '18px' } as const;
+
+function useAppearance() {
+  const darkMode = useAppStore((s) => s.settings.darkMode);
+  const fontSize = useAppStore((s) => s.settings.fontSize);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('light', darkMode === false);
+    root.classList.toggle('dark', darkMode !== false);
+    root.style.colorScheme = darkMode === false ? 'light' : 'dark';
+    root.style.backgroundColor = darkMode === false ? '#f4f6fa' : '#0a0f1e';
+    root.style.color = darkMode === false ? '#0f172a' : '#ffffff';
+    localStorage.setItem('ssa-theme', darkMode === false ? 'light' : 'dark');
+  }, [darkMode]);
+
+  useEffect(() => {
+    const size = ROOT_FONT_SIZES[fontSize] ?? ROOT_FONT_SIZES.medium;
+    document.documentElement.style.fontSize = size;
+    localStorage.setItem('ssa-font-size', fontSize ?? 'medium');
+  }, [fontSize]);
+}
+
 export default function App() {
   const { user, loading } = useAuth();
+  useAppearance();
 
   if (loading) return <LoadingScreen />;
 
