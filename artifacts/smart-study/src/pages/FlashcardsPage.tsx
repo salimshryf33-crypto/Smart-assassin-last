@@ -9,6 +9,7 @@ import PageWrapper from '../components/layout/PageWrapper';
 import EmptyState from '../components/ui/EmptyState';
 import { useSounds } from '../hooks/useSounds';
 import { prioritizeCards, updateCardSRS, computeFlashcardStats } from '../lib/flashcardEngine';
+import { useT } from '../lib/i18n';
 
 // ─── Category pill ────────────────────────────────────────────────────────────
 
@@ -61,17 +62,18 @@ function SourceBadge({ source }: { source?: Flashcard['source'] }) {
 
 function StatsRow({ cards }: { cards: Flashcard[] }) {
   const stats = useMemo(() => computeFlashcardStats(cards), [cards]);
+  const { t } = useT();
   if (cards.length === 0) return null;
   return (
     <div className="mb-4 grid grid-cols-4 gap-3">
       {[
-        { icon: <BookOpen size={11} />, value: stats.totalCards, label: 'Total', color: '#00c6ff' },
-        { icon: <RotateCcw size={11} />, value: stats.dueToday, label: 'Due', color: '#f59e0b' },
-        { icon: <Trophy size={11} />, value: stats.masteredCards, label: 'Mastered', color: '#34d399' },
-        { icon: <AlertTriangle size={11} />, value: stats.weakConcepts, label: 'Weak', color: '#f87171' },
+        { id: 'total', icon: <BookOpen size={11} />, value: stats.totalCards, label: t('fc.total'), color: '#00c6ff' },
+        { id: 'due', icon: <RotateCcw size={11} />, value: stats.dueToday, label: t('fc.due'), color: '#f59e0b' },
+        { id: 'mastered', icon: <Trophy size={11} />, value: stats.masteredCards, label: t('fc.mastered'), color: '#34d399' },
+        { id: 'weak', icon: <AlertTriangle size={11} />, value: stats.weakConcepts, label: t('fc.weak'), color: '#f87171' },
       ].map((s) => (
         <div
-          key={s.label}
+          key={s.id}
           className="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-3"
           style={{ background: `${s.color}08`, border: `1px solid ${s.color}18` }}
         >
@@ -93,6 +95,7 @@ function FlipCard({ card, onNext, onCorrect, onWrong }: {
   onWrong: () => void;
 }) {
   const [flipped, setFlipped] = useState(false);
+  const { t } = useT();
   const { onFlashcardFlipSound } = useSounds();
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-20, 20]);
@@ -167,7 +170,7 @@ function FlipCard({ card, onNext, onCorrect, onWrong }: {
                 <SourceBadge source={card.source} />
                 {isDue && card.source !== 'student_mistake' && (
                   <div className="rounded-full px-2 py-0.5 text-[9px] font-semibold" style={{ background: 'rgba(245,158,11,0.12)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.2)' }}>
-                    Due
+                    {t('fc.due')}
                   </div>
                 )}
               </div>
@@ -177,7 +180,7 @@ function FlipCard({ card, onNext, onCorrect, onWrong }: {
               )}
               <div className="mt-4 flex items-center gap-1.5">
                 <RotateCcw size={12} className="text-slate-500" />
-                <span className="text-xs text-slate-500">Tap to reveal answer</span>
+                <span className="text-xs text-slate-500">{t('fc.tapReveal')}</span>
               </div>
             </div>
 
@@ -238,7 +241,7 @@ function FlipCard({ card, onNext, onCorrect, onWrong }: {
         )}
       </AnimatePresence>
 
-      <p className="mt-4 text-xs text-slate-500">Swipe right = know it · Swipe left = review again</p>
+      <p className="mt-4 text-xs text-slate-500">{t('fc.swipeHint')}</p>
     </div>
   );
 }
@@ -256,6 +259,7 @@ export default function FlashcardsPage() {
   const [newBack, setNewBack] = useState('');
   const [newCategory, setNewCategory] = useState('General');
   const { onSuccessSound } = useSounds();
+  const { t } = useT();
 
   const categories = ['All', ...Array.from(new Set(flashcards.map((c) => c.category)))];
   const rawFiltered = activeCategory === 'All' ? flashcards : flashcards.filter((c) => c.category === activeCategory);
@@ -334,11 +338,11 @@ export default function FlashcardsPage() {
 
   return (
     <PageWrapper>
-      <div className="px-5 pt-14">
+      <div className="px-5 pt-14 pb-28">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Study Mode</p>
-            <h1 className="text-2xl font-bold text-white">Flashcards</h1>
+            <p className="text-xs font-medium uppercase tracking-widest text-slate-500">{t('fc.eyebrow')}</p>
+            <h1 className="text-2xl font-bold text-white">{t('fc.title')}</h1>
           </div>
           <div className="flex items-center gap-2">
             {weakCount > 0 && (
@@ -422,26 +426,26 @@ export default function FlashcardsPage() {
 
         {filtered.length > 1 && (
           <div className="mt-8">
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">All Cards</h3>
-            <div className="space-y-2">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('fc.allCards')}</h3>
+            <div className="flex flex-col gap-2">
               {filtered.map((card, i) => (
                 <motion.div
                   key={card.id}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.04 }}
-                  className="flex items-center gap-3 rounded-xl p-3"
+                  className="flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-xl p-3"
                   style={{
-                    background: card.source === 'student_mistake' ? 'rgba(248,113,113,0.04)' : 'rgba(255,255,255,0.03)',
-                    border: card.source === 'student_mistake' ? '1px solid rgba(248,113,113,0.12)' : '1px solid rgba(255,255,255,0.05)',
+                    background: 'rgba(255,255,255,0.03)',
+                    border: '1px solid rgba(255,255,255,0.05)',
                   }}
                 >
-                  <button onClick={() => setCardIndex(i)} className="flex-1 text-left">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <p className="text-sm font-medium text-slate-200 truncate flex-1">{card.front}</p>
+                  <button onClick={() => setCardIndex(i)} className="flex min-w-0 flex-1 flex-col gap-1 text-start">
+                    <div className="flex min-w-0 items-start gap-2">
+                      <p className="min-w-0 flex-1 break-words text-sm font-medium leading-relaxed text-slate-200 line-clamp-2">{card.front}</p>
                       <SourceBadge source={card.source} />
                     </div>
-                    <p className="text-xs text-slate-500">
+                    <p className="min-w-0 truncate text-xs text-slate-500">
                       {card.category}
                       {card.status && ` · ${card.status}`}
                       {card.repetitions !== undefined && ` · ${card.repetitions} reviews`}

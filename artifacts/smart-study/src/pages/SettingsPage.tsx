@@ -6,6 +6,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { saveSettings } from '../lib/firestore';
 import PageWrapper from '../components/layout/PageWrapper';
 import GlassCard from '../components/ui/GlassCard';
+import { toast } from 'sonner';
+import { APP_LANGUAGES, useT } from '../lib/i18n';
 
 // ─── Toggle Switch ─────────────────────────────────────────────────────────────
 
@@ -262,12 +264,18 @@ function DeleteAccountModal({
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-const LANGUAGES = ['English', 'Spanish', 'French', 'German', 'Japanese', 'Arabic'];
 const FONT_SIZES = ['small', 'medium', 'large'] as const;
+const CURRICULUM_TRACKS = [
+  'المنهج السوداني - علمي',
+  'المنهج السوداني - أدبي',
+  'المنهج المصري - علمي',
+  'المنهج المصري - أدبي',
+];
 
 export default function SettingsPage() {
-  const { settings, updateSettings, setPage } = useAppStore();
+  const { settings, updateSettings, updateUserProfile, setPage } = useAppStore();
   const { user, deleteAccount } = useAuth();
+  const { t, lang, isRTL } = useT();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const handleUpdateSettings = (updates: Partial<Settings>) => {
@@ -278,6 +286,38 @@ export default function SettingsPage() {
       );
     }
   };
+
+  const handleSelectCurriculum = (curriculum: string) => {
+    handleUpdateSettings({ curriculum });
+    updateUserProfile({ curriculum });
+    localStorage.setItem('ssa-curriculum', curriculum);
+  };
+
+  const handleToggleNotifications = async (enable: boolean) => {
+    if (!enable) {
+      handleUpdateSettings({ notifications: false });
+      return;
+    }
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      handleUpdateSettings({ notifications: false });
+      toast.error(t('settings.pushUnsupported'));
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      handleUpdateSettings({ notifications: true });
+      toast.success('تم تفعيل تذكيرات المذاكرة بنجاح');
+    } else {
+      handleUpdateSettings({ notifications: false });
+      toast.error(t('settings.pushDenied'));
+    }
+  };
+
+  const notificationsOn =
+    settings.notifications &&
+    typeof window !== 'undefined' &&
+    'Notification' in window &&
+    Notification.permission === 'granted';
 
   return (
     <PageWrapper>
@@ -299,25 +339,25 @@ export default function SettingsPage() {
             className="flex h-9 w-9 items-center justify-center rounded-xl"
             style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
           >
-            <ChevronLeft size={18} className="text-slate-400" />
+            <ChevronLeft size={18} className={`text-slate-400 ${isRTL ? 'rotate-180' : ''}`} />
           </motion.button>
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Preferences</p>
-            <h1 className="text-2xl font-bold text-white">Settings</h1>
+            <p className="text-xs font-medium uppercase tracking-widest text-slate-500">{t('settings.eyebrow')}</p>
+            <h1 className="text-2xl font-bold text-white">{t('settings.title')}</h1>
           </div>
         </div>
 
         <div className="space-y-4">
           {/* Appearance */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Appearance</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('settings.appearance')}</p>
             <GlassCard className="overflow-hidden divide-y divide-white/[0.04]">
               <SettingRow
                 icon={Moon}
                 iconColor="#38bdf8"
                 iconBg="rgba(56,189,248,0.1)"
-                label="Dark Mode"
-                description="Futuristic dark theme"
+                label={t('settings.darkMode')}
+                description={t('settings.darkModeDesc')}
                 right={
                   <ToggleSwitch
                     enabled={settings.darkMode}
@@ -331,8 +371,8 @@ export default function SettingsPage() {
                     <Type size={16} style={{ color: '#f59e0b' }} />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-white">Font Size</p>
-                    <p className="text-[11px] text-slate-500">{settings.fontSize}</p>
+                    <p className="text-sm font-medium text-white">{t('settings.fontSize')}</p>
+                    <p className="text-[11px] text-slate-500">{t(`settings.font.${settings.fontSize ?? 'medium'}`)}</p>
                   </div>
                 </div>
                 <div className="flex gap-2">
@@ -349,7 +389,7 @@ export default function SettingsPage() {
                       }}
                     >
                       {settings.fontSize === size && <Check size={11} />}
-                      {size}
+                      {t(`settings.font.${size}`)}
                     </motion.button>
                   ))}
                 </div>
@@ -359,7 +399,7 @@ export default function SettingsPage() {
 
           {/* Study */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Study</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('settings.study')}</p>
             <GlassCard className="overflow-hidden divide-y divide-white/[0.04]">
               <div className="px-4 py-3.5">
                 <div className="flex items-center gap-3 mb-3">
@@ -367,24 +407,29 @@ export default function SettingsPage() {
                     <BookOpen size={16} style={{ color: '#00c6ff' }} />
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-white">Curriculum</p>
-                    <p className="text-[11px] text-slate-500">{settings.curriculum}</p>
+                    <p className="text-sm font-medium text-white">{t('settings.curriculum')}</p>
+                    <p className="text-[11px] text-slate-500">
+                      {CURRICULUM_TRACKS.includes(settings.curriculum) ? settings.curriculum : t('settings.curriculumNone')}
+                    </p>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {['STEM', 'Arts & Humanities', 'Business', 'Medicine'].map((cur) => (
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {CURRICULUM_TRACKS.map((cur) => (
                     <motion.button
                       key={cur}
+                      dir="rtl"
                       whileTap={{ scale: 0.95 }}
-                      onClick={() => handleUpdateSettings({ curriculum: cur })}
-                      className="rounded-xl px-3 py-2 text-xs font-medium transition-all text-left"
+                      onClick={() => handleSelectCurriculum(cur)}
+                      aria-pressed={settings.curriculum === cur}
+                      className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-xs font-medium transition-all text-start"
                       style={{
                         background: settings.curriculum === cur ? 'rgba(0,198,255,0.12)' : 'rgba(255,255,255,0.04)',
                         border: settings.curriculum === cur ? '1px solid rgba(0,198,255,0.3)' : '1px solid rgba(255,255,255,0.06)',
                         color: settings.curriculum === cur ? '#00c6ff' : '#64748b',
                       }}
                     >
-                      {cur}
+                      <span>{cur}</span>
+                      {settings.curriculum === cur && <Check size={12} className="flex-shrink-0" />}
                     </motion.button>
                   ))}
                 </div>
@@ -394,21 +439,22 @@ export default function SettingsPage() {
 
           {/* Language */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Language</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('settings.language')}</p>
             <GlassCard className="overflow-hidden divide-y divide-white/[0.04]">
-              {LANGUAGES.map((lang) => (
+              {APP_LANGUAGES.map(({ id, label }) => (
                 <motion.button
-                  key={lang}
+                  key={id}
                   whileTap={{ scale: 0.99 }}
-                  onClick={() => handleUpdateSettings({ language: lang })}
-                  className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors duration-200"
-                  style={{ background: settings.language === lang ? 'rgba(0,198,255,0.04)' : 'transparent' }}
+                  onClick={() => handleUpdateSettings({ language: id })}
+                  aria-pressed={lang === id}
+                  className="flex w-full items-center gap-3 px-4 py-3.5 text-start transition-colors duration-200"
+                  style={{ background: lang === id ? 'rgba(0,198,255,0.04)' : 'transparent' }}
                 >
                   <Globe size={14} className="text-slate-500 flex-shrink-0" />
-                  <span className={`flex-1 text-sm ${settings.language === lang ? 'text-white font-medium' : 'text-slate-400'}`}>
-                    {lang}
+                  <span className={`flex-1 text-sm ${lang === id ? 'text-white font-medium' : 'text-slate-400'}`}>
+                    {label}
                   </span>
-                  {settings.language === lang && <Check size={14} className="text-[#00c6ff]" />}
+                  {lang === id && <Check size={14} className="text-[#00c6ff]" />}
                 </motion.button>
               ))}
             </GlassCard>
@@ -416,18 +462,18 @@ export default function SettingsPage() {
 
           {/* Notifications */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">Notifications</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('settings.notifications')}</p>
             <GlassCard className="overflow-hidden divide-y divide-white/[0.04]">
               <SettingRow
                 icon={Bell}
                 iconColor="#f59e0b"
                 iconBg="rgba(245,158,11,0.1)"
-                label="Push Notifications"
-                description="Study reminders and alerts"
+                label={t('settings.push')}
+                description={t('settings.pushDesc')}
                 right={
                   <ToggleSwitch
-                    enabled={settings.notifications}
-                    onChange={(v) => handleUpdateSettings({ notifications: v })}
+                    enabled={notificationsOn}
+                    onChange={handleToggleNotifications}
                   />
                 }
               />
@@ -436,28 +482,28 @@ export default function SettingsPage() {
 
           {/* Curriculum manager */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">المنهج الدراسي</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('settings.curriculumBooks')}</p>
             <GlassCard className="overflow-hidden divide-y divide-white/[0.04]">
               <motion.button
                 whileTap={{ scale: 0.99 }}
                 onClick={() => setPage('curriculum-manager')}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-start"
               >
                 <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl" style={{ background: 'rgba(0,198,255,0.1)' }}>
                   <Database size={16} style={{ color: '#00c6ff' }} />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-white">إدارة كتب المنهج</p>
-                  <p className="text-[11px] text-slate-500">ارفع PDF الكتب لتفعيل التدريس المبني على المنهج</p>
+                  <p className="text-sm font-medium text-white">{t('settings.manageBooks')}</p>
+                  <p className="text-[11px] text-slate-500">{t('settings.manageBooksDesc')}</p>
                 </div>
-                <ChevronRight size={14} className="text-slate-600 flex-shrink-0" />
+                <ChevronRight size={14} className={`text-slate-600 flex-shrink-0 ${isRTL ? 'rotate-180' : ''}`} />
               </motion.button>
             </GlassCard>
           </div>
 
           {/* AI Integration */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">AI Integration</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('settings.ai')}</p>
             <GlassCard className="overflow-hidden divide-y divide-white/[0.04]">
               <div className="flex items-center gap-3 px-4 py-3.5">
                 <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl" style={{ background: 'rgba(245,158,11,0.1)' }}>
@@ -465,7 +511,7 @@ export default function SettingsPage() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-white">Gemini AI</p>
-                  <p className="text-[11px] text-slate-500">مفعّل عبر الخادم</p>
+                  <p className="text-[11px] text-slate-500">{t('settings.aiDesc')}</p>
                 </div>
                 <CheckCircle2 size={16} className="text-emerald-400" />
               </div>
@@ -474,22 +520,22 @@ export default function SettingsPage() {
 
           {/* About */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">About</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('settings.about')}</p>
             <GlassCard className="overflow-hidden divide-y divide-white/[0.04]">
               <SettingRow
                 icon={Info}
                 iconColor="#64748b"
                 iconBg="rgba(100,116,139,0.1)"
                 label="Smart Study Assistant"
-                description="Version 1.0.0 · Phase 1 MVP"
-                right={<ChevronRight size={14} className="text-slate-600" />}
+                description={t('settings.version')}
+                right={<ChevronRight size={14} className={`text-slate-600 ${isRTL ? 'rotate-180' : ''}`} />}
               />
             </GlassCard>
           </div>
 
           {/* Danger Zone */}
           <div>
-            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-red-500/70">Danger Zone</p>
+            <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wider text-red-500/70">{t('settings.danger')}</p>
             <GlassCard
               className="overflow-hidden"
               style={{ border: '1px solid rgba(248,113,113,0.15)' } as React.CSSProperties}
@@ -497,14 +543,14 @@ export default function SettingsPage() {
               <motion.button
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setShowDeleteModal(true)}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-start"
               >
                 <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl" style={{ background: 'rgba(248,113,113,0.1)' }}>
                   <Trash2 size={16} className="text-red-400" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-red-400">حذف الحساب</p>
-                  <p className="text-[11px] text-slate-500">حذف نهائي لجميع البيانات</p>
+                  <p className="text-sm font-medium text-red-400">{t('settings.deleteAccount')}</p>
+                  <p className="text-[11px] text-slate-500">{t('settings.deleteAccountDesc')}</p>
                 </div>
               </motion.button>
             </GlassCard>
