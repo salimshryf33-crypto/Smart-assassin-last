@@ -1,17 +1,19 @@
 import { motion } from 'framer-motion';
 import { Home, BookOpen, GraduationCap, MessageCircle, User } from 'lucide-react';
 import { useAppStore, Page } from '../../store/useAppStore';
+import { useT, type TranslationKey } from '../../lib/i18n';
 
-const TABS: { id: Page; icon: typeof Home; label: string }[] = [
-  { id: 'home',      icon: Home,           label: 'الرئيسية' },
-  { id: 'flashcards', icon: BookOpen,      label: 'البطاقات' },
-  { id: 'exams',     icon: GraduationCap,  label: 'الامتحانات' },
-  { id: 'chat',      icon: MessageCircle,  label: 'المساعد' },
-  { id: 'profile',   icon: User,           label: 'الملف' },
+const TABS: { id: Page; icon: typeof Home; labelKey: TranslationKey }[] = [
+  { id: 'home',       icon: Home,          labelKey: 'nav.home' },
+  { id: 'flashcards', icon: BookOpen,      labelKey: 'nav.flashcards' },
+  { id: 'exams',      icon: GraduationCap, labelKey: 'nav.exams' },
+  { id: 'chat',       icon: MessageCircle, labelKey: 'nav.chat' },
+  { id: 'profile',    icon: User,          labelKey: 'nav.profile' },
 ];
 
 export default function BottomNav() {
   const { currentPage, setPage } = useAppStore();
+  const { t } = useT();
 
   const showNav = !['splash'].includes(currentPage);
   if (!showNav) return null;
@@ -77,7 +79,7 @@ export default function BottomNav() {
                   }}
                   className="relative z-10 mt-0.5 text-[10px] font-medium tracking-wide"
                 >
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </motion.span>
 
                 {isActive && (

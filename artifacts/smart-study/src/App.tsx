@@ -20,6 +20,8 @@ import ExamResultsPage from './pages/ExamResultsPage';
 import ExamGeneratorPage from './pages/ExamGeneratorPage';
 import AdminDashboard from './pages/AdminDashboard';
 import { Brain, MailWarning, X } from 'lucide-react';
+import { Toaster } from 'sonner';
+import { normalizeLanguage } from './lib/i18n';
 
 const NO_NAV_PAGES = new Set(['splash', 'profile-setup', 'login', 'curriculum-manager', 'exam-solver', 'exam-generator', 'admin-dashboard']);
 
@@ -218,11 +220,31 @@ function useAppearance() {
     document.documentElement.style.fontSize = size;
     localStorage.setItem('ssa-font-size', fontSize ?? 'medium');
   }, [fontSize]);
+
+  const language = normalizeLanguage(useAppStore((s) => s.settings.language));
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dir = language === 'Arabic' ? 'rtl' : 'ltr';
+    root.lang = language === 'Arabic' ? 'ar' : 'en';
+    localStorage.setItem('ssa-language', language);
+  }, [language]);
+
+  return { darkMode, language };
 }
 
 export default function App() {
   const { user, loading } = useAuth();
-  useAppearance();
+  const { darkMode, language } = useAppearance();
+
+  const toaster = (
+    <Toaster
+      position="top-center"
+      richColors
+      theme={darkMode === false ? 'light' : 'dark'}
+      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
+    />
+  );
 
   if (loading) return <LoadingScreen />;
 
@@ -230,9 +252,15 @@ export default function App() {
     return (
       <div className="relative max-w-[430px] mx-auto min-h-screen overflow-hidden">
         <LoginScreen />
+        {toaster}
       </div>
     );
   }
 
-  return <AppContent />;
+  return (
+    <>
+      <AppContent />
+      {toaster}
+    </>
+  );
 }
