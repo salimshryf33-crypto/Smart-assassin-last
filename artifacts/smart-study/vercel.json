@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://bonto.page*"
+      "destination": "https://sage-api.bonto.page/api/:path*"
     }
   ]
 }
