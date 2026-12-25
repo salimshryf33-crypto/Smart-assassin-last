@@ -4,7 +4,7 @@ An Arabic-language AI-powered smart study platform for Sudanese grade-12 student
 
 ## Run & Operate
 
-- **Frontend** (port 24111): `pnpm --filter @workspace/smart-study run dev`
+- **Frontend** (port 5000): `pnpm --filter @workspace/smart-study run dev`
 - **API Server** (port 8080): `pnpm --filter @workspace/api-server run dev`
 - Full install: `pnpm install` (run once after cloning or after dependency changes)
 - Typecheck: `pnpm run typecheck`
@@ -15,29 +15,30 @@ An Arabic-language AI-powered smart study platform for Sudanese grade-12 student
 ## Workflows
 
 - `artifacts/api-server: API Server` — Express backend on port 8080
-- `artifacts/smart-study: web` — React/Vite frontend on port 24111
+- `artifacts/smart-study: web` — React/Vite frontend on port 5000
 
-## Required Secrets
+## Secrets
 
-| Secret | Status | Purpose |
+Add backend credentials through the Replit **Secrets** tool; never commit their
+values to `.replit`, source files, or `VITE_*` variables.
+
+| Secret | Required | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | ✅ Set | AI chat, OCR, exam grading, flashcards, embeddings |
-| `FIREBASE_ADMIN_SERVICE_ACCOUNT` | ❌ MISSING | Admin custom claim management (regular auth still works) |
-| `REDIS_URL` | ✅ Set | Cache persistence; falls back to in-memory without it |
-| `REPLIT_OBJECT_STORAGE_BUCKET_ID` | ⚠️ Optional | Object storage for PDFs |
+| `DATABASE_URL` (or `NEON_DATABASE_URL`) | Yes | Neon PostgreSQL connection string |
+| `GEMINI_API_KEY` | Yes for AI features | Gemini API access for chat, OCR, grading, and embeddings |
+| `REDIS_URL` | No | Redis connection string; cache falls back to in-memory without it |
+| `FIREBASE_ADMIN_SERVICE_ACCOUNT` | No | Admin custom-claim management; normal client auth does not require it |
+| `REPLIT_OBJECT_STORAGE_BUCKET_ID` | No | Replit object storage for PDFs |
 
-Already set (via `.replit` userenv or Replit Secrets):
-- `VITE_FIREBASE_*` — all Firebase client config vars ✅
-- `FIREBASE_PROJECT_ID`, `ADMIN_UIDS` ✅
-- `DATABASE_URL` / `PG*` — Replit managed PostgreSQL ✅
-- `SESSION_SECRET` ✅
+Firebase client configuration (`VITE_FIREBASE_*`) is public browser configuration,
+not a place for database, Redis, or Gemini credentials.
 
 ## Stack
 
 - pnpm workspaces monorepo, Node.js 20, TypeScript 5.9
 - **API**: Express 5, esbuild bundle, pino logger
 - **Frontend**: React + Vite, Firebase client auth, Wouter routing, Framer Motion, Recharts
-- **DB**: Replit managed PostgreSQL + Drizzle ORM (schema in `lib/db/src/schema/`)
+- **DB**: Neon PostgreSQL + Drizzle ORM (schema in `lib/db/src/schema/`)
 - **AI**: Google Gemini (via `@google/genai`) for OCR, RAG chat, grading, embeddings
 - **Auth**: Firebase client SDK (frontend) + manual RS256 verifier (backend)
 - **Cache**: ioredis with in-memory TTL fallback
@@ -78,7 +79,7 @@ Already set (via `.replit` userenv or Replit Secrets):
 - All SQL must use `public.table` (never bare table names) — Neon/PG role has empty `search_path`.
 - The physics textbook (`aeab0878`) is marked `done` but only 25/215 pages were OCR'd. Change its status to `partial` from the admin dashboard to resume extraction (requires `GEMINI_API_KEY`).
 - `pg_dump` is used by the backup scheduler — requires `postgresql-16` module in `.replit`.
-- Port mapping: API runs on 8080 internally (mapped to external port 80); frontend on 24111 (mapped to external 3000).
+- Port mapping: API runs on 8080 internally; frontend on 5000.
 
 ## User Preferences
 
