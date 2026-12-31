@@ -10,11 +10,13 @@ import PageWrapper from '../components/layout/PageWrapper';
 import GlassCard from '../components/ui/GlassCard';
 import EmptyState from '../components/ui/EmptyState';
 import { truncate } from '../utils/format';
+import { useT } from '../lib/i18n';
 
 function StreakCard() {
   const gamification = useAppStore((s) => s.gamification);
   const name = useAppStore((s) => s.userProfile.name);
   const { checkAndResetStreak } = useStreak();
+  const { t } = useT();
 
   useEffect(() => {
     checkAndResetStreak();
@@ -69,22 +71,22 @@ function StreakCard() {
         </div>
       </div>
 
-      <div className="mt-5 flex gap-4">
-        <div className="flex-1 rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.2)' }}>
+      <div className="mt-5 grid grid-cols-3 gap-3">
+        <div className="flex min-w-0 flex-col gap-1 rounded-2xl p-4" style={{ background: 'rgba(0,0,0,0.2)' }}>
           <div className="flex items-center gap-1.5">
             <Zap size={12} className="text-cyan-400" />
             <p className="text-lg font-bold text-white">{xp ?? 0}</p>
           </div>
           <p className="text-[11px] text-slate-400">XP</p>
         </div>
-        <div className="flex-1 rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.2)' }}>
+        <div className="flex min-w-0 flex-col gap-1 rounded-2xl p-4" style={{ background: 'rgba(0,0,0,0.2)' }}>
           <div className="flex items-center gap-1.5">
             <Trophy size={12} className="text-amber-400" />
             <p className="text-lg font-bold text-amber-300">{longestStreak ?? 0}</p>
           </div>
-          <p className="text-[11px] text-slate-400">Best</p>
+          <p className="text-[11px] text-slate-400">{t('dash.best')}</p>
         </div>
-        <div className="flex-1 rounded-2xl p-3" style={{ background: 'rgba(0,0,0,0.2)' }}>
+        <div className="flex min-w-0 flex-col gap-1 rounded-2xl p-4" style={{ background: 'rgba(0,0,0,0.2)' }}>
           <p className="text-lg font-bold text-emerald-400">
             {currentStreak > 0 ? '🔥' : '💤'}
           </p>
@@ -100,6 +102,7 @@ function StreakCard() {
 function DailyChecklistCard() {
   const checklist = useAppStore((s) => s.dailyChecklist);
   const setPage = useAppStore((s) => s.setPage);
+  const { t } = useT();
 
   const items = [
     {
@@ -141,7 +144,7 @@ function DailyChecklistCard() {
     <GlassCard className="p-4" delay={0.1}>
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-white">Daily Streak Conditions</h3>
+          <h3 className="text-sm font-semibold text-white">{t('dash.streakConditions')}</h3>
           <p className="text-[11px] text-slate-500 mt-0.5">أكمل الثلاثة لتحصل على يوم streak</p>
         </div>
         <div className="flex items-center gap-1.5">
@@ -214,12 +217,13 @@ function DailyChecklistCard() {
 
 function QuickActions() {
   const setPage = useAppStore((s) => s.setPage);
+  const { t } = useT();
 
   const actions = [
-    { icon: BookOpen, label: 'Flashcards', page: 'flashcards' as const, color: '#00c6ff', bg: 'rgba(0,198,255,0.1)' },
-    { icon: Timer, label: 'Focus', page: 'focus' as const, color: '#34d399', bg: 'rgba(52,211,153,0.1)' },
-    { icon: Zap, label: 'AI Chat', page: 'chat' as const, color: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
-    { icon: TrendingUp, label: 'Progress', page: 'profile' as const, color: '#f87171', bg: 'rgba(248,113,113,0.1)' },
+    { icon: BookOpen, label: t('dash.action.flashcards'), page: 'flashcards' as const, color: '#00c6ff', bg: 'rgba(0,198,255,0.1)' },
+    { icon: Timer, label: t('dash.action.focus'), page: 'focus' as const, color: '#34d399', bg: 'rgba(52,211,153,0.1)' },
+    { icon: Zap, label: t('dash.action.chat'), page: 'chat' as const, color: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
+    { icon: TrendingUp, label: t('dash.action.progress'), page: 'profile' as const, color: '#f87171', bg: 'rgba(248,113,113,0.1)' },
   ];
 
   return (
@@ -308,6 +312,7 @@ export default function HomeDashboard() {
   const addTask = useAppStore((s) => s.addTask);
   const { user } = useAuth();
   const { recordActivity } = useStreak();
+  const { t } = useT();
 
   const todayTasks = tasks.slice(0, 5);
   const completedCount = tasks.filter((t) => t.completed).length;
@@ -332,7 +337,7 @@ export default function HomeDashboard() {
     <PageWrapper>
       <div className="flex items-center justify-between px-5 pt-14 pb-4">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-slate-500">Dashboard</p>
+          <p className="text-xs font-medium uppercase tracking-widest text-slate-500">{t('dash.eyebrow')}</p>
         </div>
         <motion.button
           whileTap={{ scale: 0.9 }}
@@ -351,14 +356,14 @@ export default function HomeDashboard() {
         <DailyChecklistCard />
 
         <div>
-          <h3 className="mb-3 text-sm font-semibold text-slate-400 uppercase tracking-wider">Quick Start</h3>
+          <h3 className="mb-3 text-sm font-semibold text-slate-400 uppercase tracking-wider">{t('dash.quickStart')}</h3>
           <QuickActions />
         </div>
 
         {tasks.length > 0 && (
           <GlassCard className="p-4" delay={0.2}>
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-white">Today's Progress</h3>
+              <h3 className="text-sm font-semibold text-white">{t('dash.todayProgress')}</h3>
               <span className="text-xs text-slate-400">{completedCount}/{tasks.length} tasks</span>
             </div>
             <div className="relative h-2 w-full overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.06)' }}>
@@ -375,14 +380,14 @@ export default function HomeDashboard() {
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">Today's Tasks</h3>
+            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">{t('dash.todayTasks')}</h3>
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={handleAddTask}
               className="flex items-center gap-1 text-xs text-[#00c6ff]"
             >
               <Plus size={14} />
-              Add
+              {t('dash.add')}
             </motion.button>
           </div>
 
@@ -412,13 +417,13 @@ export default function HomeDashboard() {
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">Flashcards</h3>
+            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">{t('dash.flashcards')}</h3>
             <motion.button
               whileTap={{ scale: 0.9 }}
               onClick={() => setPage('flashcards')}
               className="flex items-center gap-1 text-xs text-[#00c6ff]"
             >
-              View all <ChevronRight size={12} />
+              {t('dash.viewAll')} <ChevronRight size={12} className="rtl:rotate-180" />
             </motion.button>
           </div>
 
@@ -439,7 +444,7 @@ export default function HomeDashboard() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-2xl font-bold text-white">{flashcards.length}</p>
-                  <p className="text-xs text-slate-400">cards ready to review</p>
+                  <p className="text-xs text-slate-400">{t('dash.cardsReady')}</p>
                 </div>
                 <div className="flex -space-x-2">
                   {Array.from(new Set(flashcards.map((c) => c.category))).slice(0, 3).map((cat, i) => (
@@ -459,7 +464,7 @@ export default function HomeDashboard() {
               </div>
               <div className="mt-3 flex items-center gap-2">
                 <div className="h-1 flex-1 rounded-full" style={{ background: 'rgba(0,198,255,0.3)' }} />
-                <span className="text-[11px] text-slate-400">Tap to study</span>
+                <span className="text-[11px] text-slate-400">{t('dash.tapToStudy')}</span>
               </div>
             </GlassCard>
           )}

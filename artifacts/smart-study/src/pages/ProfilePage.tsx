@@ -48,7 +48,7 @@ function StatCard({ icon: Icon, value, label, color }: { icon: typeof Flame; val
   return (
     <motion.div
       whileHover={{ y: -2 }}
-      className="flex flex-1 flex-col items-center gap-1 rounded-2xl p-3"
+      className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-2xl p-4"
       style={{
         background: `${color}10`,
         border: `1px solid ${color}25`,
@@ -220,7 +220,7 @@ export default function ProfilePage() {
         </GlassCard>
 
         {/* Stats */}
-        <div className="mb-5 flex gap-3">
+        <div className="mb-5 grid grid-cols-2 gap-3 min-[400px]:grid-cols-4">
           <StatCard icon={Flame} value={currentStreak} label="Day Streak" color="#f59e0b" />
           <StatCard icon={Zap} value={xp} label="XP" color="#00c6ff" />
           <StatCard icon={BookOpen} value={flashcards.length} label="Cards" color="#34d399" />

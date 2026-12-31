@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAppStore } from './store/useAppStore';
 import { useAuth } from './contexts/AuthContext';
@@ -20,6 +20,8 @@ import ExamResultsPage from './pages/ExamResultsPage';
 import ExamGeneratorPage from './pages/ExamGeneratorPage';
 import AdminDashboard from './pages/AdminDashboard';
 import { Brain, MailWarning, X } from 'lucide-react';
+import { Toaster } from 'sonner';
+import { normalizeLanguage } from './lib/i18n';
 
 const NO_NAV_PAGES = new Set(['splash', 'profile-setup', 'login', 'curriculum-manager', 'exam-solver', 'exam-generator', 'admin-dashboard']);
 
@@ -197,8 +199,52 @@ function AppContent() {
 
 // ─── Root App ─────────────────────────────────────────────────────────────────
 
+const ROOT_FONT_SIZES = { small: '14px', medium: '16px', large: '18px' } as const;
+
+function useAppearance() {
+  const darkMode = useAppStore((s) => s.settings.darkMode);
+  const fontSize = useAppStore((s) => s.settings.fontSize);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('light', darkMode === false);
+    root.classList.toggle('dark', darkMode !== false);
+    root.style.colorScheme = darkMode === false ? 'light' : 'dark';
+    root.style.backgroundColor = darkMode === false ? '#f4f6fa' : '#0a0f1e';
+    root.style.color = darkMode === false ? '#0f172a' : '#ffffff';
+    localStorage.setItem('ssa-theme', darkMode === false ? 'light' : 'dark');
+  }, [darkMode]);
+
+  useEffect(() => {
+    const size = ROOT_FONT_SIZES[fontSize] ?? ROOT_FONT_SIZES.medium;
+    document.documentElement.style.fontSize = size;
+    localStorage.setItem('ssa-font-size', fontSize ?? 'medium');
+  }, [fontSize]);
+
+  const language = normalizeLanguage(useAppStore((s) => s.settings.language));
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dir = language === 'Arabic' ? 'rtl' : 'ltr';
+    root.lang = language === 'Arabic' ? 'ar' : 'en';
+    localStorage.setItem('ssa-language', language);
+  }, [language]);
+
+  return { darkMode, language };
+}
+
 export default function App() {
   const { user, loading } = useAuth();
+  const { darkMode, language } = useAppearance();
+
+  const toaster = (
+    <Toaster
+      position="top-center"
+      richColors
+      theme={darkMode === false ? 'light' : 'dark'}
+      dir={language === 'Arabic' ? 'rtl' : 'ltr'}
+    />
+  );
 
   if (loading) return <LoadingScreen />;
 
@@ -206,9 +252,15 @@ export default function App() {
     return (
       <div className="relative max-w-[430px] mx-auto min-h-screen overflow-hidden">
         <LoginScreen />
+        {toaster}
       </div>
     );
   }
 
-  return <AppContent />;
+  return (
+    <>
+      <AppContent />
+      {toaster}
+    </>
+  );
 }

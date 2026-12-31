@@ -225,6 +225,88 @@
   }
 }
 
+/* ─── Toggle switch ───────────────────────────────────────────────────────────
+   Thumb is pinned with physical left/top so it never escapes the track in RTL. */
+.toggle-switch .toggle-thumb {
+  inset-inline-start: auto;
+  left: 0.25rem;
+  right: auto;
+}
+
+/* ─── Light theme ─────────────────────────────────────────────────────────────
+   Most surfaces use inline rgba styles, so they are remapped by attribute
+   selector. Browsers serialize inline colors as "rgba(255, 255, 255, 0.06)". */
+html.light,
+html.light body {
+  background-color: #f4f6fa !important;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+html.light [style*="rgb(10, 15, 30)"],
+html.light [style*="rgba(10, 15, 30"],
+html.light [style*="rgb(6, 11, 24)"],
+html.light [style*="rgb(10, 22, 40)"],
+html.light .bg-gradient-main {
+  background: #f4f6fa !important;
+}
+
+html.light [style*="rgb(13, 20, 38)"],
+html.light [style*="rgba(13, 20, 38"],
+html.light .glass-card,
+html.light .glass,
+html.light .glass-strong,
+html.light .btn-glass {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light [style*="background: rgba(255, 255, 255"],
+html.light [style*="background-color: rgba(255, 255, 255"] {
+  background: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html.light [style*="solid rgba(255, 255, 255"],
+html.light [class*="border-white"],
+html.light [class*="divide-white"] > * {
+  border-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+html.light [class*="bg-white/"] {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light .text-white { color: #0f172a; }
+html.light .text-slate-200,
+html.light .text-slate-300 { color: #334155; }
+html.light .text-slate-400 { color: #475569; }
+html.light .text-slate-500,
+html.light .text-slate-600 { color: #64748b; }
+html.light .text-slate-700 { color: #94a3b8; }
+
+html.light input,
+html.light textarea {
+  color: #0f172a;
+}
+
+/* Keep white text on the brand-blue gradient buttons and badges */
+html.light [style*="rgb(0, 144, 255)"].text-white,
+html.light [style*="rgb(0, 144, 255)"] .text-white,
+html.light .btn-primary,
+html.light .btn-primary .text-white {
+  color: #ffffff;
+}
+
+html.light .toggle-switch[data-enabled="false"] {
+  background: #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+html.light .toggle-thumb {
+  background: #ffffff !important;
+}
+
 @keyframes shimmer {
   0%   { background-position: 200% center; }
   100% { background-position: -200% center; }

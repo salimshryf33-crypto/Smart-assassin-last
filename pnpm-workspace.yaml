@@ -4,6 +4,11 @@ packages:
   - lib/integrations/*
   - scripts
 
+allowBuilds:
+  '@firebase/util': false
+  '@google/genai': false
+  esbuild: false
+
 autoInstallPeers: false
 
 catalog:
@@ -35,12 +40,6 @@ minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - '@replit/*'
   - stripe-replit-sync
-
-onlyBuiltDependencies:
-  - '@swc/core'
-  - esbuild
-  - msw
-  - unrs-resolver
 
 overrides:
   # websocket-driver@0.7.4 is blocked by Replit's package firewall (no newer version exists on npm).

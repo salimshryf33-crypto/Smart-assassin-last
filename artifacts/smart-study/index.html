@@ -3,7 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <style>html,body,#root{background-color:#0a0f1e;min-height:100%;margin:0;padding:0;}</style>
+    <style>html,body,#root{background-color:#0a0f1e;min-height:100%;margin:0;padding:0;}html.light,html.light body,html.light #root{background-color:#f4f6fa;}</style>
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var sizes = { small: '14px', medium: '16px', large: '18px' };
+          var font = localStorage.getItem('ssa-font-size');
+          if (sizes[font]) root.style.fontSize = sizes[font];
+  if (localStorage.getItem('ssa-language') === 'English') { root.dir = 'ltr'; root.lang = 'en'; }
+          if (localStorage.getItem('ssa-theme') === 'light') {
+            root.classList.add('light');
+            root.style.backgroundColor = '#f4f6fa';
+            root.style.color = '#0f172a';
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>Smart Study Assistant</title>
     <meta name="description" content="Smart Study Assistant — built on Replit. Update this description to reflect the app." />
     <meta name="robots" content="index, follow" />

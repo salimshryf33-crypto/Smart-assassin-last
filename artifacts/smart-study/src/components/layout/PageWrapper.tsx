@@ -20,7 +20,7 @@ export default function PageWrapper({ children, className = '' }: PageWrapperPro
       animate="animate"
       exit="exit"
       transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={`min-h-screen pb-28 ${className}`}
+      className={`min-h-screen pb-[calc(8rem+env(safe-area-inset-bottom,0px))] ${className}`}
       style={{ backgroundColor: '#0a0f1e' }}
     >
       {children}
