@@ -1,5 +1,58 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap');
 @import "tailwindcss";
+
+/* Sage redesign tokens — scoped to .sage-ui so untouched pages keep their look. */
+@theme inline {
+  --color-sage-canvas: var(--bg-canvas);
+  --color-sage-surface: var(--bg-surface);
+  --color-sage-elevated: var(--bg-elevated);
+  --color-sage-border: var(--border-subtle);
+  --color-sage-primary: var(--text-primary);
+  --color-sage-secondary: var(--text-secondary);
+  --color-sage-cyan: var(--accent-cyan);
+  --color-sage-blue: var(--accent-blue);
+  --color-sage-purple: var(--accent-purple);
+}
+
+.sage-ui {
+  --bg-canvas: #0a0f1e;
+  --bg-surface: #10172a;
+  --bg-elevated: #172036;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --text-primary: #e8edf5;
+  --text-secondary: #9aa7ba;
+  --accent-cyan: #38bdf8;
+  --accent-blue: #3b82f6;
+  --accent-purple: #a78bfa;
+  font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+/* Light pair — defined for future wiring; no toggle exists in this branch yet. */
+.sage-ui[data-theme='light'] {
+  --bg-canvas: #f6f8fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef2f7;
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent-cyan: #0284c7;
+  --accent-blue: #2563eb;
+  --accent-purple: #7c3aed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sage-ui,
+  .sage-ui * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 @layer base {
   * {
