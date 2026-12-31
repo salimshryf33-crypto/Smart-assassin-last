@@ -1,10 +1,13 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
 import {
   Send, Trash2, Brain, Sparkles, MessageCircle, BookOpen, Zap,
-  CheckCircle2, XCircle, ChevronRight, FolderOpen, BookMarked,
+  CheckCircle2, XCircle, ChevronRight, BookMarked,
   StickyNote, GraduationCap, Puzzle, Crown, BarChart3, RefreshCw, X,
+  MoreHorizontal, ChevronDown, Plus,
 } from 'lucide-react';
+import SageSheet from '../components/ui/SageSheet';
+import { useNavUIStore } from '../store/useNavUIStore';
 import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -105,27 +108,20 @@ function TypingIndicator() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 4 }}
-      className="flex items-end gap-2 px-4"
+      className="flex items-center gap-3 px-5"
+      role="status"
+      aria-label="Sage يكتب"
     >
-      <div
-        className="flex h-8 w-8 items-center justify-center rounded-2xl rounded-bl-sm flex-shrink-0"
-        style={{
-          background: 'linear-gradient(135deg, rgba(0,198,255,0.2) 0%, rgba(0,144,255,0.15) 100%)',
-          border: '1px solid rgba(0,198,255,0.25)',
-        }}
-      >
-        <Brain size={14} className="text-[#00c6ff]" />
+      <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg border border-sage-border bg-sage-elevated">
+        <Brain size={14} className="text-sage-cyan" aria-hidden="true" />
       </div>
-      <div
-        className="flex items-center gap-1 rounded-2xl rounded-bl-sm px-4 py-3"
-        style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }}
-      >
+      <div className="flex items-center gap-1.5" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <motion.div
             key={i}
-            animate={{ scale: [1, 1.5, 1], opacity: [0.3, 1, 0.3] }}
+            animate={{ opacity: [0.25, 1, 0.25] }}
             transition={{ duration: 0.9, delay: i * 0.18, repeat: Infinity }}
-            className="h-1.5 w-1.5 rounded-full bg-[#00c6ff]"
+            className="h-1.5 w-1.5 rounded-full bg-sage-cyan"
           />
         ))}
       </div>
@@ -136,18 +132,21 @@ function TypingIndicator() {
 // ─── Markdown styles ──────────────────────────────────────────────────────────
 
 const markdownStyles = `
-  .sage-md p { margin: 0 0 0.55em 0; line-height: 1.65; }
+  .sage-md { font-size: 16px; line-height: 1.7; color: var(--text-primary, #e2e8f0); }
+  .sage-md p { margin: 0 0 0.75em 0; line-height: 1.7; }
   .sage-md p:last-child { margin-bottom: 0; }
-  .sage-md strong { color: #e2e8f0; font-weight: 700; }
-  .sage-md em { color: #94a3b8; font-style: italic; }
-  .sage-md ul, .sage-md ol { margin: 0.4em 0 0.55em 0; padding-inline-start: 1.25em; }
-  .sage-md li { margin-bottom: 0.25em; line-height: 1.6; }
+  .sage-md strong { color: var(--text-primary, #e2e8f0); font-weight: 600; }
+  .sage-md em { color: var(--text-secondary, #94a3b8); font-style: italic; }
+  .sage-md ul, .sage-md ol { margin: 0.4em 0 0.75em 0; padding-inline-start: 1.25em; }
+  .sage-md ul { list-style: disc; }
+  .sage-md ol { list-style: decimal; }
+  .sage-md li { margin-bottom: 0.3em; line-height: 1.7; }
   .sage-md h1, .sage-md h2, .sage-md h3 {
-    font-weight: 700; margin: 0.6em 0 0.35em 0; color: #f1f5f9; line-height: 1.3;
+    font-weight: 600; margin: 0.9em 0 0.4em 0; color: var(--text-primary, #f1f5f9); line-height: 1.4;
   }
-  .sage-md h1 { font-size: 1.1em; }
-  .sage-md h2 { font-size: 1.0em; }
-  .sage-md h3 { font-size: 0.95em; color: #00c6ff; }
+  .sage-md h1 { font-size: 1.15em; }
+  .sage-md h2 { font-size: 1.05em; }
+  .sage-md h3 { font-size: 1em; color: var(--accent-cyan, #00c6ff); }
   .sage-md code {
     background: rgba(0,198,255,0.1); color: #7dd3fc;
     padding: 0.1em 0.4em; border-radius: 4px; font-size: 0.85em;
@@ -159,7 +158,7 @@ const markdownStyles = `
   }
   .sage-md pre code { background: none; border: none; padding: 0; font-size: 0.82em; color: #e2e8f0; }
   .sage-md blockquote {
-    border-left: 3px solid rgba(0,198,255,0.4); margin: 0.4em 0;
+    border-inline-start: 3px solid rgba(56,189,248,0.4); margin: 0.4em 0;
     padding: 0.2em 0.8em; color: #94a3b8; font-style: italic;
   }
   .sage-md hr { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 0.6em 0; }
@@ -352,20 +351,25 @@ function ResourceDrawer({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-end"
-      style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}
+      className="fixed inset-0 z-[60] flex items-end justify-center"
+      style={{ background: 'rgba(10,15,30,0.7)', backdropFilter: 'blur(4px)' }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
+      data-nav-ignore-scroll
     >
       <motion.div
-        initial={{ y: '100%' }}
-        animate={{ y: 0 }}
-        exit={{ y: '100%' }}
-        transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-        className="w-full rounded-t-3xl p-5 pb-10"
+        role="dialog"
+        aria-modal="true"
+        aria-label="مصادر التعلم"
+        initial={{ y: 32, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        exit={{ y: 24, opacity: 0 }}
+        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-[430px] rounded-t-3xl p-5"
         style={{
-          background: '#0d1426',
-          border: '1px solid rgba(255,255,255,0.08)',
+          background: 'var(--bg-surface, #0d1426)',
+          border: '1px solid var(--border-subtle, rgba(255,255,255,0.08))',
           borderBottom: 'none',
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
         }}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -467,52 +471,47 @@ function ResourceDrawer({
 
 function MessageBubble({ message }: { message: { id: string; role: 'user' | 'assistant'; content: string; timestamp: number } }) {
   const isUser = message.role === 'user';
+
+  if (isUser) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+        className="flex flex-col items-end gap-1 px-5"
+      >
+        <div className="max-w-[85%] rounded-2xl rounded-ee-md border border-sage-border bg-sage-elevated px-4 py-2.5 text-base text-sage-primary">
+          <span dir="auto" className="block whitespace-pre-wrap leading-relaxed">{message.content}</span>
+        </div>
+        <span className="px-1 text-xs text-sage-secondary tabular-nums">{formatDate(message.timestamp)}</span>
+      </motion.div>
+    );
+  }
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
-      className={`flex items-end gap-2 px-4 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
+    <motion.article
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+      className="flex flex-col gap-2 px-5"
     >
-      {!isUser && (
-        <div
-          className="flex h-8 w-8 items-center justify-center rounded-2xl rounded-bl-sm flex-shrink-0 self-start mt-1"
-          style={{
-            background: 'linear-gradient(135deg, rgba(0,198,255,0.2) 0%, rgba(0,144,255,0.15) 100%)',
-            border: '1px solid rgba(0,198,255,0.25)',
-          }}
-        >
-          <Brain size={14} className="text-[#00c6ff]" />
+      <div className="flex items-center gap-2">
+        <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg border border-sage-border bg-sage-elevated">
+          <Brain size={14} className="text-sage-cyan" aria-hidden="true" />
         </div>
-      )}
-      <div className={`max-w-[80%] ${isUser ? 'items-end' : 'items-start'} flex flex-col gap-1`}>
-        <div
-          className={`rounded-2xl px-4 py-3 text-sm ${isUser ? 'rounded-br-sm text-white' : 'rounded-bl-sm text-slate-200'}`}
-          style={
-            isUser
-              ? { background: 'linear-gradient(135deg, #0090ff 0%, #0070c0 100%)', boxShadow: '0 4px 16px rgba(0,144,255,0.25)', lineHeight: '1.6' }
-              : { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)' }
-          }
-        >
-          {isUser ? (
-            <span style={{ lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>{message.content}</span>
-          ) : (
-            <>
-              <style>{markdownStyles}</style>
-              <div className="sage-md">
-                <ReactMarkdown
-                  remarkPlugins={[remarkMath]}
-                  rehypePlugins={[[rehypeKatex, { strict: false, throwOnError: false, errorColor: '#cc0000' }]]}
-                >
-                  {message.content}
-                </ReactMarkdown>
-              </div>
-            </>
-          )}
-        </div>
-        <span className="px-1 text-[10px] text-slate-600">{formatDate(message.timestamp)}</span>
+        <span className="text-sm font-semibold text-sage-primary">Sage</span>
+        <span className="text-xs text-sage-secondary tabular-nums">{formatDate(message.timestamp)}</span>
       </div>
-    </motion.div>
+      <style>{markdownStyles}</style>
+      <div className="sage-md" dir="auto">
+        <ReactMarkdown
+          remarkPlugins={[remarkMath]}
+          rehypePlugins={[[rehypeKatex, { strict: false, throwOnError: false, errorColor: '#cc0000' }]]}
+        >
+          {message.content}
+        </ReactMarkdown>
+      </div>
+    </motion.article>
   );
 }
 
@@ -546,8 +545,46 @@ export default function AIChat() {
   const [checkResult, setCheckResult] = useState<EvaluationResult | null>(null);
   const [showResourceDrawer, setShowResourceDrawer] = useState(false);
   const [activeResource, setActiveResource] = useState<FreeResourceId | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [keyboardInset, setKeyboardInset] = useState(0);
+  const navCollapsed = useNavUIStore((s) => s.collapsed);
+  const setNavCollapsed = useNavUIStore((s) => s.setCollapsed);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => setKeyboardInset(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [input]);
 
   const subjects = getSubjects(
     studentProfile?.country ?? '',
@@ -727,166 +764,144 @@ export default function AIChat() {
     }
   };
 
+  const aiCardsCount = flashcards.filter((c) => c.source && c.source !== 'manual').length;
+  const activeSubjectIcon = subjects.find((s) => s.id === selectedSubject)?.icon;
+  const COMPOSER_BASE_BOTTOM = 84;
+  const composerTargetBottom = keyboardInset > 0 ? keyboardInset + 8 : navCollapsed ? 64 : COMPOSER_BASE_BOTTOM;
+  const composerShift = COMPOSER_BASE_BOTTOM - composerTargetBottom;
+
   return (
-    <div className="flex min-h-screen flex-col" style={{ backgroundColor: '#0a0f1e' }}>
+    <MotionConfig reducedMotion="user">
+    <div className="sage-ui flex min-h-screen flex-col bg-sage-canvas">
       {/* ── Header ── */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex-shrink-0"
-        style={{
-          background: 'rgba(10,15,30,0.95)',
-          backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(255,255,255,0.05)',
-        }}
-      >
-        <div className="flex items-center justify-between px-5 pt-14 pb-3">
-          <div className="flex items-center gap-3">
-            <div
-              className="flex h-10 w-10 items-center justify-center rounded-2xl"
-              style={{
-                background: 'linear-gradient(135deg, rgba(0,198,255,0.2) 0%, rgba(0,144,255,0.15) 100%)',
-                border: '1px solid rgba(0,198,255,0.3)',
-                boxShadow: '0 0 16px rgba(0,198,255,0.15)',
-              }}
-            >
-              <Brain size={18} className="text-[#00c6ff]" />
+      <header className="sticky top-0 z-30 flex-shrink-0 border-b border-sage-border bg-sage-canvas/90 backdrop-blur-xl">
+        <div
+          className="flex items-center justify-between gap-3 px-4 pb-3"
+          style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 20px)' }}
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-sage-border bg-sage-elevated">
+              <Brain size={18} className="text-sage-cyan" aria-hidden="true" />
             </div>
-            <div>
+            <div className="flex min-w-0 flex-col">
               <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-bold text-white">Sage</h1>
-                <Sparkles size={12} className="text-[#00c6ff]" />
+                <h1 className="text-base font-semibold leading-tight text-sage-primary">Sage</h1>
+                <Sparkles size={12} className="text-sage-cyan" aria-hidden="true" />
               </div>
-              <div className="flex items-center gap-1.5">
-                <div className="h-1.5 w-1.5 rounded-full bg-emerald-400" style={{ boxShadow: '0 0 6px rgba(52,211,153,0.8)' }} />
-                <p className="text-[11px] text-slate-500">
-                  {activeSubjectLabel
-                    ? activeResourceLabel
-                      ? `${activeSubjectLabel} · ${activeResourceLabel}`
-                      : activeSubjectLabel
-                    : 'اختر مادة للبدء'}
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+                <p className="truncate text-xs leading-tight text-sage-secondary">
+                  <bdi>
+                    {activeSubjectLabel
+                      ? activeResourceLabel
+                        ? `${activeSubjectLabel} · ${activeResourceLabel}`
+                        : activeSubjectLabel
+                      : 'اختر مادة للبدء'}
+                  </bdi>
                 </p>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {/* Resources button */}
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setShowResourceDrawer(true)}
-              className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5"
-              style={{
-                background: activeResource ? 'rgba(0,198,255,0.12)' : 'rgba(255,255,255,0.05)',
-                border: activeResource ? '1px solid rgba(0,198,255,0.3)' : '1px solid rgba(255,255,255,0.08)',
-              }}
-            >
-              <FolderOpen size={13} className={activeResource ? 'text-[#00c6ff]' : 'text-slate-500'} />
-              {activeResource && (
-                <span className="text-[10px] font-medium text-[#00c6ff]">
-                  {RESOURCE_LABELS[activeResource]}
-                </span>
-              )}
-            </motion.button>
 
-            {flashcards.filter((c) => c.source && c.source !== 'manual').length > 0 && (
-              <div
-                className="flex items-center gap-1 rounded-xl px-2.5 py-1.5"
-                style={{ background: 'rgba(0,198,255,0.08)', border: '1px solid rgba(0,198,255,0.15)' }}
-              >
-                <Zap size={11} className="text-[#00c6ff]" />
-                <span className="text-[10px] font-medium text-[#00c6ff]">
-                  {flashcards.filter((c) => c.source && c.source !== 'manual').length} AI cards
+          <div className="flex flex-shrink-0 items-center gap-1">
+            {aiCardsCount > 0 && (
+              <div className="flex h-8 items-center gap-1 rounded-full border border-sage-border bg-sage-surface px-2.5 text-sage-cyan">
+                <Zap size={12} aria-hidden="true" />
+                <span className="text-xs font-medium" dir="ltr">
+                  <span className="tabular-nums">{aiCardsCount}</span> AI cards
                 </span>
               </div>
             )}
             {chatMessages.length > 0 && (
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                onClick={handleClearChat}
-                className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs text-slate-500"
-                style={{ background: 'rgba(248,113,113,0.08)', border: '1px solid rgba(248,113,113,0.15)' }}
-              >
-                <Trash2 size={12} />
-                Clear
-              </motion.button>
+              <div className="relative">
+                <button
+                  ref={menuButtonRef}
+                  type="button"
+                  onClick={() => setMenuOpen((o) => !o)}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  aria-label="خيارات المحادثة"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-sage-secondary transition-colors duration-150 hover:bg-sage-elevated hover:text-sage-primary focus-visible:outline-2 focus-visible:outline-sage-cyan"
+                >
+                  <MoreHorizontal size={20} aria-hidden="true" />
+                </button>
+                <AnimatePresence>
+                  {menuOpen && (
+                    <>
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        className="fixed inset-0 z-40 cursor-default"
+                        onClick={() => setMenuOpen(false)}
+                      />
+                      <motion.div
+                        role="menu"
+                        initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute end-0 top-12 z-50 min-w-44 rounded-2xl border border-sage-border bg-sage-surface p-1 shadow-xl shadow-black/40"
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          autoFocus
+                          onClick={() => { setMenuOpen(false); setConfirmClear(true); }}
+                          className="flex h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium text-red-300 transition-colors duration-150 hover:bg-sage-elevated focus-visible:outline-2 focus-visible:outline-sage-cyan"
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                          Clear
+                        </button>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
             )}
           </div>
         </div>
 
-        {/* Subject strip */}
-        {subjects.length > 0 && (
-          <div className="px-4 pb-3">
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-              <button
-                onClick={() => setShowSubjectPicker((p) => !p)}
-                className="flex items-center gap-1.5 flex-shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition-all"
-                style={{
-                  background: showSubjectPicker ? 'rgba(0,198,255,0.15)' : 'rgba(255,255,255,0.04)',
-                  border: showSubjectPicker ? '1px solid rgba(0,198,255,0.35)' : '1px solid rgba(255,255,255,0.07)',
-                  color: showSubjectPicker ? '#00c6ff' : '#64748b',
-                }}
-              >
-                <BookOpen size={11} />
-                المواد
-              </button>
-              {subjects.map((s) => {
-                const isActive = selectedSubject === s.id;
-                return (
-                  <motion.button
-                    key={s.id}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => { setSelectedSubject(isActive ? null : s.id); setShowSubjectPicker(false); }}
-                    className="flex items-center gap-1 flex-shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition-all"
-                    style={{
-                      background: isActive ? 'linear-gradient(135deg, rgba(0,144,255,0.25), rgba(0,198,255,0.15))' : 'rgba(255,255,255,0.04)',
-                      border: isActive ? '1px solid rgba(0,198,255,0.4)' : '1px solid rgba(255,255,255,0.06)',
-                      color: isActive ? '#e2e8f0' : '#64748b',
-                      boxShadow: isActive ? '0 0 12px rgba(0,198,255,0.12)' : 'none',
-                    }}
-                  >
-                    <span className="text-[10px]">{s.icon}</span>
-                    {s.label}
-                  </motion.button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         {subjects.length > 0 && !selectedSubject && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            className="mx-4 mb-3 flex items-center gap-2 rounded-xl px-3 py-2 text-xs"
-            style={{ background: 'rgba(251,191,36,0.07)', border: '1px solid rgba(251,191,36,0.18)', color: '#fbbf24' }}
+          <motion.button
+            type="button"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            onClick={() => setShowSubjectPicker(true)}
+            className="mx-4 mb-3 flex min-h-11 items-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-start text-sm text-amber-300"
+            style={{ width: 'calc(100% - 2rem)' }}
           >
-            <BookOpen size={12} />
+            <BookOpen size={14} className="flex-shrink-0" aria-hidden="true" />
             اختر مادة من القائمة أعلاه حتى يبدأ Sage في التدريس
-          </motion.div>
+          </motion.button>
         )}
-      </motion.div>
+      </header>
 
       {/* ── Messages ── */}
-      <div className="flex-1 overflow-y-auto py-4" style={{ paddingBottom: 'calc(170px + env(safe-area-inset-bottom, 0px))' }}>
+      <div
+        className="flex-1 py-6"
+        style={{ paddingBottom: 'calc(250px + env(safe-area-inset-bottom, 0px))' }}
+      >
         {chatMessages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full min-h-[400px] px-5">
+          <div className="flex min-h-[400px] flex-col items-center justify-center px-5">
             <EmptyState
               icon={<MessageCircle size={32} />}
               title="Meet Sage, your AI mentor"
               description="I'm here to help you understand any subject, stay motivated, and study smarter. What would you like to explore today?"
             />
-            <div className="w-full space-y-2 mt-4">
-              <p className="text-xs font-medium text-center text-slate-500 uppercase tracking-wider mb-3">Suggested</p>
+            <div className="flex w-full flex-col gap-2">
+              <p className="mb-1 text-center text-xs font-medium uppercase tracking-wider text-sage-secondary">Suggested</p>
               {SUGGESTED_PROMPTS.map((prompt, i) => (
                 <motion.button
                   key={prompt}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.08 }}
+                  type="button"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05, duration: 0.2 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => sendMessage(prompt)}
-                  className="w-full rounded-2xl px-4 py-3 text-left text-sm text-slate-300 transition-all duration-200"
-                  style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+                  dir="auto"
+                  className="min-h-12 w-full rounded-2xl border border-sage-border bg-sage-surface px-4 py-3 text-start text-[15px] text-sage-primary transition-colors duration-150 hover:bg-sage-elevated focus-visible:outline-2 focus-visible:outline-sage-cyan"
                 >
                   {prompt}
                 </motion.button>
@@ -894,7 +909,7 @@ export default function AIChat() {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="flex flex-col gap-7" role="log" aria-live="polite">
             {chatMessages.map((msg) => (
               <MessageBubble key={msg.id} message={msg} />
             ))}
@@ -904,10 +919,12 @@ export default function AIChat() {
         )}
       </div>
 
-      {/* ── Bottom panel: toast + understanding check ── */}
-      <div
-        className="fixed left-0 right-0 z-40"
-        style={{ bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}
+      {/* ── Bottom panel: toast + understanding check + composer ── */}
+      <motion.div
+        className="fixed inset-x-0 z-40 mx-auto max-w-[430px]"
+        style={{ bottom: `calc(${COMPOSER_BASE_BOTTOM}px + env(safe-area-inset-bottom, 0px))` }}
+        animate={{ y: composerShift }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       >
         <AnimatePresence>
           {toastCount > 0 && (
@@ -935,55 +952,136 @@ export default function AIChat() {
           )}
         </AnimatePresence>
 
-        {/* Input bar */}
-        <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="px-4 pt-4 pb-2"
-          style={{ background: 'linear-gradient(to top, rgba(10,15,30,1) 60%, transparent)' }}
+        <div
+          className="px-3 pb-1 pt-3"
+          style={{ background: 'linear-gradient(to top, var(--bg-canvas) 70%, transparent)' }}
         >
-          <div
-            className="flex items-end gap-2 rounded-3xl p-2 pl-4"
-            style={{
-              background: 'rgba(13,20,38,0.95)',
-              backdropFilter: 'blur(20px)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              boxShadow: '0 -4px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,198,255,0.05)',
-            }}
-          >
+          <div className="flex flex-col gap-1 rounded-3xl border border-sage-border bg-sage-surface p-2 shadow-lg shadow-black/20 transition-colors duration-150 focus-within:border-sage-cyan/40">
+            <label htmlFor="sage-chat-input" className="sr-only">Ask Sage anything...</label>
             <textarea
+              id="sage-chat-input"
               ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
+              onFocus={() => setNavCollapsed(true)}
               placeholder="Ask Sage anything..."
               rows={1}
-              className="flex-1 resize-none bg-transparent text-sm text-white placeholder-slate-600 outline-none"
-              style={{ maxHeight: '120px', lineHeight: '1.5' }}
+              dir="auto"
+              className="w-full resize-none bg-transparent px-3 pt-2 text-base leading-relaxed text-sage-primary outline-none placeholder:text-sage-secondary"
+              style={{ maxHeight: '120px' }}
             />
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              whileHover={{ scale: 1.05 }}
-              onClick={() => sendMessage()}
-              disabled={!input.trim() || isTyping}
-              className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl transition-all duration-200"
-              style={{
-                background: input.trim() && !isTyping ? 'linear-gradient(135deg, #0090ff, #00c6ff)' : 'rgba(255,255,255,0.06)',
-                boxShadow: input.trim() && !isTyping ? '0 4px 16px rgba(0,144,255,0.3)' : 'none',
-              }}
-            >
-              <Send size={15} className={input.trim() && !isTyping ? 'text-white' : 'text-slate-600'} />
-            </motion.button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowResourceDrawer(true)}
+                aria-haspopup="dialog"
+                aria-label="مصادر التعلم"
+                className={`flex h-11 min-w-11 flex-shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-sage-cyan ${
+                  activeResource
+                    ? 'border-sage-cyan/40 bg-sage-cyan/10 text-sage-cyan'
+                    : 'border-sage-border bg-sage-elevated text-sage-secondary hover:text-sage-primary'
+                }`}
+              >
+                <Plus size={18} aria-hidden="true" />
+                {activeResource && (
+                  <span className="max-w-24 truncate text-xs font-medium">{RESOURCE_LABELS[activeResource]}</span>
+                )}
+              </button>
+
+              {subjects.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowSubjectPicker(true)}
+                  aria-haspopup="dialog"
+                  className={`flex h-11 min-w-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-sage-cyan ${
+                    selectedSubject
+                      ? 'border-sage-border bg-sage-elevated text-sage-primary'
+                      : 'border-amber-400/25 bg-amber-400/5 text-amber-300'
+                  }`}
+                >
+                  {activeSubjectIcon ? (
+                    <span aria-hidden="true">{activeSubjectIcon}</span>
+                  ) : (
+                    <BookOpen size={15} className="flex-shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="truncate">{activeSubjectLabel || 'اختر مادة للبدء'}</span>
+                  <ChevronDown size={14} className="flex-shrink-0 opacity-70" aria-hidden="true" />
+                </button>
+              )}
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                onClick={() => sendMessage()}
+                disabled={!input.trim() || isTyping}
+                aria-label="إرسال"
+                className={`ms-auto flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-sage-cyan ${
+                  input.trim() && !isTyping
+                    ? 'bg-sage-cyan text-sage-canvas'
+                    : 'bg-sage-elevated text-sage-secondary'
+                }`}
+              >
+                <Send size={17} aria-hidden="true" />
+              </motion.button>
+            </div>
           </div>
 
-          <div className="mt-1.5 flex items-center justify-center gap-1">
-            <Zap size={9} className="text-slate-700" />
-            <span className="text-[10px] text-slate-700">بطاقات تُنشأ تلقائياً من المحادثة</span>
-            <ChevronRight size={9} className="text-slate-700" />
+          <div className="mt-1.5 flex items-center justify-center gap-1 text-sage-secondary">
+            <Zap size={10} aria-hidden="true" />
+            <span className="text-xs">بطاقات تُنشأ تلقائياً من المحادثة</span>
+            <ChevronRight size={10} aria-hidden="true" />
           </div>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
+
+      {/* ── Subject sheet ── */}
+      <SageSheet open={showSubjectPicker} onClose={() => setShowSubjectPicker(false)} title="المواد">
+        <ul className="flex flex-col gap-2 pb-2">
+          {subjects.map((s) => {
+            const isActive = selectedSubject === s.id;
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => { setSelectedSubject(isActive ? null : s.id); setShowSubjectPicker(false); }}
+                  className={`flex min-h-12 w-full items-center gap-3 rounded-2xl border px-4 py-2 text-start text-[15px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-sage-cyan ${
+                    isActive
+                      ? 'border-sage-cyan/40 bg-sage-cyan/10 text-sage-primary'
+                      : 'border-sage-border bg-sage-elevated/60 text-sage-primary hover:bg-sage-elevated'
+                  }`}
+                >
+                  <span className="text-lg" aria-hidden="true">{s.icon}</span>
+                  <span className="flex-1">{s.label}</span>
+                  {isActive && <CheckCircle2 size={18} className="text-sage-cyan" aria-hidden="true" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </SageSheet>
+
+      {/* ── Clear confirmation ── */}
+      <SageSheet open={confirmClear} onClose={() => setConfirmClear(false)} title="مسح المحادثة؟">
+        <div className="flex gap-2 pb-2 pt-1">
+          <button
+            type="button"
+            onClick={() => { handleClearChat(); setConfirmClear(false); }}
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-red-400/30 bg-red-500/15 text-sm font-semibold text-red-300 focus-visible:outline-2 focus-visible:outline-sage-cyan"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            Clear
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmClear(false)}
+            className="flex h-12 flex-1 items-center justify-center rounded-2xl border border-sage-border bg-sage-elevated text-sm font-medium text-sage-primary focus-visible:outline-2 focus-visible:outline-sage-cyan"
+          >
+            إلغاء
+          </button>
+        </div>
+      </SageSheet>
 
       {/* ── Resource Drawer ── */}
       <AnimatePresence>
@@ -996,5 +1094,6 @@ export default function AIChat() {
         )}
       </AnimatePresence>
     </div>
+    </MotionConfig>
   );
 }
